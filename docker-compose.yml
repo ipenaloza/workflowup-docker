@@ -1,0 +1,33 @@
+networks:
+    mariadb-network:
+        driver: bridge
+
+services:
+    mariadb:
+        image: mariadb:latest
+        container_name: mariadb_1
+        tty: true
+        ports:
+            - 3306:3306
+        volumes:
+            - ${PWD}/mariadb-data/:/var/lib/mysql
+        environment:
+            MARIADB_ROOT_PASSWORD: rootpassword
+            MARIADB_DATABASE: workflowup
+            MARIADB_USER: admindb
+            MARIADB_PASSWORD: admindb
+        networks:
+            - mariadb-network
+
+    phpmyadmin:
+        image: phpmyadmin/phpmyadmin
+        container_name: PHPMyAdmin_1
+        ports:
+            - 8080:80
+        environment:
+            PMA_HOST: mariadb_1
+            MARIADB_ROOT_PASSWORD: rootpassword
+        depends_on:
+            - mariadb
+        networks:
+            - mariadb-network
